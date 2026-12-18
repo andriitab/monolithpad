@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="MONOLITH PAD — кінематографічний генеративний саундскейп: гігантський обсидіановий моноліт у безмежній туманній долині.">
 <meta name="theme-color" content="#05080b">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Mono:wght@300;400;500&display=swap">
 <title>MONOLITH PAD</title>
 <meta name="claude:search" content="Генеративний амбієнтний пад у браузері: обсидіановий моноліт у туманній долині. Обираєте тональність і акорд, а бас, пад і арпеджіо плавно рухаються в ньому в межах тональності. Схоже на myNoise і Harmonimad.">
@@ -1037,6 +1041,13 @@ function drawSimpleQr(canvas,text){
 drawSimpleQr(document.getElementById('supportQr'),'https://send.monobank.ua/jar/5ghiM5J4jj');
 
 bindControls();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
 orbitDraw();renderModes();renderChords(true);applyUI();
 </script>
 </body>

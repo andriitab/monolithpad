@@ -1,4 +1,4 @@
-const V = 'monolith-pad-v1';
+const V = 'monolith-pad-v2';
 const FILES = [
   './',
   'index.html',
@@ -6,7 +6,9 @@ const FILES = [
   'icon-192.png',
   'icon-512.png',
   'icon-maskable-512.png',
-  'apple-touch-icon.png'
+  'apple-touch-icon.png',
+  'favicon.svg',
+  'robots.txt'
 ];
 
 self.addEventListener('install', (e) => {
