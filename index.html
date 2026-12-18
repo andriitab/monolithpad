@@ -222,7 +222,7 @@ body{
 }
 .about-section p{margin:0 0 8px;font-size:12.5px;line-height:1.62;color:rgba(204,222,229,.78)}
 .support-box{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:12px}
-.support-qr{width:104px;height:104px;padding:6px;background:#eef6f9;border-radius:4px;flex:0 0 auto}
+.support-qr{width:132px;height:132px;padding:6px;image-rendering:pixelated;background:#eef6f9;border-radius:4px;flex:0 0 auto}
 .support-details{display:flex;flex-direction:column;gap:8px;min-width:180px}
 .support-links{display:flex;flex-wrap:wrap;gap:10px}
 .support-phone{font-size:12px;letter-spacing:.12em;color:rgba(232,243,247,.84)}
@@ -326,6 +326,7 @@ const BASS_HP_RAMP_SEC=45;      // 45 секунд плавного зрізу �
 const BASS_HP_TARGET_HZ=200;
 const BASS_HP_REST_HZ=20;
 const BASS_IDLE_DUCK=0.28;      // тихий фоновий рівень басу під час простою
+const BASS_DIP_FLOOR=0.72;     // глибина провалу під час глісандо (1 = без провалу)
 const BASS_BASE_GAIN=0.34;      // фіксований базовий рівень басу (не залежить від поточного просідання)
 
 let gen=0,quick=false,live=[];
@@ -696,7 +697,7 @@ function bassGlide(){
   if(BASS_GLIDE_MODE==='step'){
     bassV.g.gain.cancelScheduledValues(t);
     bassV.g.gain.setValueAtTime(bassV.g.gain.value,t);
-    bassV.g.gain.linearRampToValueAtTime(BASS_BASE_GAIN*0.08,t+dur*.45);
+    bassV.g.gain.linearRampToValueAtTime(BASS_BASE_GAIN*BASS_DIP_FLOOR,t+dur*.45);
     bassV.oscs.forEach(o=>{anchor(o.frequency,t);o.frequency.setValueAtTime(nf,t+dur*.5)});
     bassV.g.gain.linearRampToValueAtTime(BASS_BASE_GAIN,t+dur);
     bassV.f=nf;
@@ -704,7 +705,7 @@ function bassGlide(){
   }
   // Коротке просідання, жорстко прив'язане до тривалості глісандо (t -> t+dur)
   // і завжди повертається до фіксованого BASS_BASE_GAIN (не дублюється при швидких кліках)
-  const targetFloor=BASS_BASE_GAIN*0.28;
+  const targetFloor=BASS_BASE_GAIN*BASS_DIP_FLOOR;
   const cur=bassV.g.gain.value;
   bassV.g.gain.cancelScheduledValues(t);
   bassV.g.gain.setValueAtTime(cur,t);
@@ -849,11 +850,9 @@ function loopHalo(){
 function loopPerspective(){
   if(!running||!ctx)return;
   const t=ctx.currentTime,ramp=5.2,pickPan=()=>+(Math.random()*1.5-0.75).toFixed(2);
-  view.panBass=pickPan()*0.35;view.panChord=pickPan();view.panPulse=pickPan();view.panHalo=pickPan();view.panEther=pickPan();
+  view.panBass=pickPan()*0.35;view.panChord=pickPan();view.panPulse=0;view.panHalo=0;view.panEther=pickPan();
   view.bassCut=300+Math.random()*360;view.chordLoCut=720+Math.random()*680;view.chordHiCut=6200+Math.random()*4200;view.wetMix=0.58+Math.random()*0.42;
   if(P.hull)P.hull.pan.setTargetAtTime(view.panBass,t,ramp*0.35);
-  if(P.pulse)P.pulse.pan.setTargetAtTime(view.panPulse,t,ramp*0.35);
-  if(P.halo)P.halo.pan.setTargetAtTime(view.panHalo,t,ramp*0.35);
   if(P.ether)P.ether.pan.setTargetAtTime(view.panEther,t,ramp*0.35);
   if(wet)wet.gain.setTargetAtTime(view.wetMix,t,ramp*0.4);
   document.documentElement.style.setProperty('--view-shift',(view.panChord*26).toFixed(1)+'px');
@@ -903,9 +902,15 @@ async function start(){
     L[k]=g;P[k]=p;
   }
   {const cw=ctx.createPeriodicWave(new Float32Array([0,1]),new Float32Array([0,0]));
-   const pl=ctx.createOscillator();pl.setPeriodicWave(cw);pl.frequency.value=1/ORB_PERIOD;
-   const pa=ctx.createGain();pa.gain.value=.35;pl.connect(pa);pa.connect(P.chord.pan);
-   panT0=ctx.currentTime;ORB.t=0;pl.start(panT0);fxOsc.push(pl)}
+   const lc=ctx.createOscillator();lc.setPeriodicWave(cw);lc.frequency.value=1/ORB_PERIOD;
+   const ls=ctx.createOscillator();ls.type='sine';ls.frequency.value=1/ORB_PERIOD;
+   // pan = A*cos(wt-th) = A*cos(th)*cos(wt) + A*sin(th)*sin(wt): та сама швидкість, інша точка кола
+   PAN_ORBIT.forEach(([k,deg,A])=>{
+     if(!P[k])return;const th=deg*Math.PI/180;
+     const gc=ctx.createGain();gc.gain.value=A*Math.cos(th);lc.connect(gc);gc.connect(P[k].pan);
+     const gs=ctx.createGain();gs.gain.value=A*Math.sin(th);ls.connect(gs);gs.connect(P[k].pan);
+   });
+   panT0=ctx.currentTime;ORB.t=0;lc.start(panT0);ls.start(panT0);fxOsc.push(lc,ls)}
   const mistSrc=ctx.createBufferSource();mistSrc.buffer=noiseBuf;mistSrc.loop=true;
   const mistPre=ctx.createGain();mistPre.gain.value=.5;const mistBp=ctx.createBiquadFilter();mistBp.type='bandpass';mistBp.frequency.value=520;mistBp.Q.value=.6;
   mistSrc.connect(mistBp);mistBp.connect(mistPre);mistPre.connect(L.mist);mistSrc.start();
@@ -937,6 +942,7 @@ Object.entries(INIT).forEach(([k,v])=>addMixRow(k,v,gv=>{S.vol[k]=gv;if(L[k]&&ct
 addMixRow('master',90,gv=>{S.master=gv;if(mst&&ctx)mst.gain.setTargetAtTime(gv,ctx.currentTime,.08)});
 
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PAN_ORBIT=[['chord',0,.35],['arp',90,.5],['strum',180,.45],['halo',270,.6]]; // канал, фаза на колі (°), розмах
 const ORB={t:0,a:0},ORB_PERIOD=26;let orbRaf=0,orbLast=0,orbEnd=0,panT0=-1;
 const MOTES=[...document.querySelectorAll('#motes circle')],MA=[3,2.5,3.5,2.8,3.2,2.4,3,2.6],MT=[11,14,9,16,12,15,10,13];
 function orbitDraw(){
@@ -1001,24 +1007,18 @@ function bindControls(){
   if(monoEl)monoEl.addEventListener('click',()=>running?stop():start());
 }
 
-function drawSimpleQr(canvas,text){
+// Справжній QR (рівень корекції M) для посилання на банку: матриця згенерована заздалегідь
+const QR_ROWS=["11111110001110100001101111111", "10000010010000110000001000001", "10111010100000000001101011101", "10111010101011100101001011101", "10111010100101011011001011101", "10000010110001011010101000001", "11111110101010101010101111111", "00000000100100011001000000000", "10111110010111111111001111100", "10101100010001000111111010001", "00011010101001011100001010000", "10101000001110011001111111010", "01010110010010000101000001100", "01011101100101011111111110001", "11100111001101111110101001100", "00111100010111010010000100010", "10011111100110100100000001100", "11111000001100001011111110101", "10001111101100010010001110100", "10110000010010110001001110010", "10100010011000000100111110111", "00000000101001101000100011111", "11111110001011111111101011100", "10000010110111001011100010001", "10111010100010110110111110100", "10111010100101001111100001111", "10111010101000111101111111110", "10000010011011111000101101010", "11111110111111111111011011100"];
+function drawQr(canvas,rows){
   if(!canvas)return;
-  const ctx2=canvas.getContext('2d'),size=21,pad=1,cell=canvas.width/(size+pad*2);
-  ctx2.fillStyle='#eef6f9';ctx2.fillRect(0,0,canvas.width,canvas.height);
-  const grid=Array.from({length:size},()=>Array(size).fill(false));
-  const finder=(r0,c0)=>{for(let r=-1;r<=7;r++)for(let c=-1;c<=7;c++){const rr=r0+r,cc=c0+c;if(rr<0||cc<0||rr>=size||cc>=size)continue;const edge=r===0||r===6||c===0||c===6;const core=r>=2&&r<=4&&c>=2&&c<=4;grid[rr][cc]=(r>=0&&r<=6&&c>=0&&c<=6)&&(edge||core);}};
-  finder(0,0);finder(0,size-7);finder(size-7,0);
-  let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}
-  for(let r=0;r<size;r++)for(let c=0;c<size;c++){
-    if((r<8&&c<8)||(r<8&&c>=size-8)||(r>=size-8&&c<8))continue;
-    h^=(r*131+c*17+iSeed(h));h=Math.imul(h,16777619);
-    grid[r][c]=((h>>>((r+c)%7))&1)===1;
-  }
-  function iSeed(x){return (x>>>16)&255}
-  ctx2.fillStyle='#060a0f';
-  for(let r=0;r<size;r++)for(let c=0;c<size;c++)if(grid[r][c])ctx2.fillRect((c+pad)*cell,(r+pad)*cell,cell+.4,cell+.4);
+  const n=rows.length,pad=3,cell=4,W=(n+pad*2)*cell;
+  canvas.width=canvas.height=W;
+  const c=canvas.getContext('2d');
+  c.fillStyle='#eef6f9';c.fillRect(0,0,W,W);
+  c.fillStyle='#060a0f';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(rows[y][x]==='1')c.fillRect((x+pad)*cell,(y+pad)*cell,cell,cell);
 }
-drawSimpleQr(document.getElementById('supportQr'),'https://send.monobank.ua/jar/5ghiM5J4jj');
+drawQr(document.getElementById('supportQr'),QR_ROWS);
 
 bindControls();
 
