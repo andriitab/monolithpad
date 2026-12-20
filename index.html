@@ -157,10 +157,10 @@ button:focus,button:focus-visible,button:active,
 }
 
 .shade{position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(to bottom,rgba(5,8,14,.55) 0,transparent 20%,transparent 52%,rgba(5,8,14,.82) 100%)}
-.chords{position:absolute;left:8px;right:8px;bottom:clamp(74px,10dvh,112px);z-index:14;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:none}
-@media (max-width:900px){.chords{left:22px;right:22px;bottom:clamp(102px,15.5dvh,138px);gap:4px}.chord-row.main{gap:2px clamp(8px,2.4vw,20px)}.chord-row.main .ch{font-size:clamp(20px,5.8vw,32px)}.chord-row.extra .ch{font-size:clamp(16px,4.4vw,22px)}}
+.chords{position:absolute;left:2px;right:2px;bottom:clamp(74px,10dvh,112px);z-index:14;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:none}
+@media (max-width:900px){.chords{left:2px;right:2px;bottom:clamp(96px,14.5dvh,134px);gap:4px}.chord-row{flex-wrap:nowrap;gap:0 clamp(4px,1.5vw,14px)}.chord-row.main .ch{font-size:clamp(16px,4.9vw,28px);letter-spacing:.02em;padding:2px 2px}.chord-row.extra .ch{font-size:clamp(14px,4.1vw,22px);letter-spacing:.02em;padding:2px 3px}}
 .chord-row{display:flex;justify-content:center;flex-wrap:wrap;gap:2px clamp(12px,3vw,36px);width:100%}
-.ch{background:none;border:none;cursor:pointer;padding:2px 4px;position:relative;
+.ch{background:none;border:none;cursor:pointer;padding:2px 4px;position:relative;white-space:nowrap;
   font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:.06em;
   color:rgba(238,245,248,.82);transition:color .3s,text-shadow .3s}
 .chord-row.main .ch{font-size:clamp(28px,3.9vw,52px)}
