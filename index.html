@@ -403,7 +403,6 @@ let chordSeq=0,chordDebounceTimer=null,lastChordTriggerAt=0;
 let bassIdleTimer=null,bassHp=null,bassIdleGain=null;
 let wakeLock=null;
 
-// Єдиний реєстр очищення аудіо-голосів і таймерів
 const timers=new Set();
 const cleanupRegistry=[];
 let sweepTimer=null;
@@ -1168,7 +1167,8 @@ async function start(opts={}){
   if(!withAtmo)setAtmoLayersGain(false,0.05);
   $('#go').setAttribute('aria-pressed','true');orbitSet(true);applyUI();syncMonoUI();
   scheduleBassIdleRamp();
-  if(withBass){bassStart();sched(loopBass,5000)}
+  bassStart();
+  sched(loopBass,5000);
   sched(loopChord,900);arpNeedSingle=true;sched(()=>loopPulse(gen),120);sched(loopHalo,400);sched(loopColor,15000);sched(loopPerspective,16000);
 }
 
@@ -1214,7 +1214,7 @@ function addMixRow(key,init,fn){
   l.append(sp,inp,out);$('#mixRows').appendChild(l);
 }
 const INIT={hull:47,chord:56,arp:46,strum:42,halo:42,mist:10};
-Object.entries(INIT).forEach(([k,v])=>addMixRow(k,v,gv=>{S.vol[k]=gv;if(L[k]&&isAudioUsable())L[k].gain.setTargetAtTime(gv,ctx.currentTime,.08)}));
+Object.entries(INIT).forEach(([k,v])=>addMixRow(k,v,gv=>{S.vol[k]=gv;if(L[k]&&isAudioUsable()&&(k!=='hull'||bassLayerOn))L[k].gain.setTargetAtTime(gv,ctx.currentTime,.08)}));
 addMixRow('master',90,gv=>{S.master=gv;if(mst&&isAudioUsable())mst.gain.setTargetAtTime(gv,ctx.currentTime,.08)});
 
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1683,6 +1683,7 @@ async function startBassLayer() {
   if (!running) await start({ withBass: true, withAtmo: false });
   bassLayerOn = true;
   if (!bassV && L.hull) bassStart();
+  bassGlide();
   setBassLayerGain(true, 0.5);
   if (bassV && isAudioUsable()) {
     const t = ctx.currentTime;
@@ -1700,7 +1701,6 @@ function stopBassLayer() {
   bassLayerOn = false;
   if (riserArmed) riserMutedBass = true;
   setBassLayerGain(false, 0.65);
-  if (!atmoOn && !riserArmed) stop();
   syncMonoUI();
 }
 async function toggleBassLayer() {
