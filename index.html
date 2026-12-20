@@ -319,6 +319,10 @@ button:focus,button:focus-visible,button:active,
       </div>
       <p class="about-lore" id="aboutLore"></p>
       <div class="about-section">
+        <h3 id="aboutControlsTitle"></h3>
+        <p id="aboutControlsText"></p>
+      </div>
+      <div class="about-section">
         <h3 id="aboutModesTitle"></h3>
         <p id="aboutModesText"></p>
       </div>
@@ -556,7 +560,7 @@ function triggerChordAudio(seq){
   gen++;fadeLive();quick=true;
   if(MONO_BASS)bassGlide();else loopHull(gen);
   loopChord(gen);
-  {const g0=gen;schedulePulse(g0,1400)}
+  {const g0=gen;arpNeedSingle=true;loopPulse(g0)}
   strum();
   quick=false;
 }
@@ -622,12 +626,14 @@ const T={
     drawer:'ШАРИ',hint:'торкніться моноліта',
     hull:'Бас',chord:'Акорд',arp:'Арп',strum:'Бліки',halo:'Артефакти',mist:'Туман',
     master:'Вихід',
-    aboutLore:'Посеред безмежної туманної долини стоїть обсидіановий моноліт. Ні його походження, ні справжня сутність невідомі експедиціям — але в його присутності простір вирівнюється, шуми збираються в гармонію, а втома відступає. Він не підкоряється жодному примусу: ви можете лише налаштувати приймач і слухати, як поле реагує.',
-    aboutModesTitle:'Звукоряди та акорди як хроніки поля',
-    aboutModesText:'Звукоряди (Мінор, Дорій, Мажор, Лідій, Міксолід) — це різні оптичні режими спостереження за монолітом. Основні акорди тримають опорний резонанс долини, додаткові — рідкісні відблиски та зсуви, а бас після 10 секунд тиші за 45 секунд відходить у глибоку тінь (хайпас 200 Гц), щоб знову вийти наперед від дотику до акорду.',
-    aboutSupportTitle:'Підтримка дослідника',
-    aboutSupportText:'Програма безкоштовна — усі шари відкриті одразу. Якщо вайб цієї долини допомагає вам, підтримати розробку й нові досліди можна за наступними посиланнями.',
-    aboutMeta:'MONOLITH PAD · Безкоштовний генеративний інструмент · Андрій Таборов'
+    aboutLore:'У центрі безмежної туманної долини стоїть обсидіановий моноліт — релікт невідомого походження. Наближення до нього не дає відповідей, зате вирівнює телеметрію: шуми збираються в гармонію, а резонанс долини тримає стан експедиції. Прилад не підкоряється примусу — ви лише калібруєте приймач і зчитуєте відгук поля.',
+    aboutControlsTitle:'Керування телеметрією та полем',
+    aboutControlsText:'Інтерфейс вбудований у саму сцену. Вертикальна панель на моноліті перемикає модулі: ✦ — атмосфера, ◈ — бас, ▲ — зарядка/скидання райзера, ■ — аварійна зупинка всіх контурів. Акордові вузли внизу змінюють гармонію та миттєво розряджають активний райзер у новий акорд. Нижня шкала відкриває вибір звукоряду і тональності, а «ШАРИ» викликають поканальний мікшер.',
+    aboutModesTitle:'Режими сканування та авто-дрейф баса',
+    aboutModesText:'Мінор, Дорій, Мажор, Лідій і Міксолід діють як спектральні фільтри поля. Основні акорди утримують опорну хвилю, додаткові — рідкісні інтерференції. Якщо 10 секунд не чіпати гармонію, басовий контур за 45 секунд відходить у тінь (хайпас 200 Гц), звільняючи простір, і знову виходить на зв’язок від першого акорду.',
+    aboutSupportTitle:'Підтримка експедиції',
+    aboutSupportText:'Інструмент відкритий повністю й безкоштовно — усі шари доступні одразу. Якщо частота цієї долини допомагає у роботі чи мандрах, підтримати нові ревізії приймача можна за посиланнями нижче.',
+    aboutMeta:'MONOLITH PAD · Вільний генеративний інструмент · Андрій Таборов'
   },
   en:{
     goStart:'ENGAGE',goStop:'STANDBY',
@@ -636,11 +642,13 @@ const T={
     drawer:'LAYERS',hint:'touch the monolith',
     hull:'Bass',chord:'Chord',arp:'Arp',strum:'Strum',halo:'Arc',mist:'Mist',
     master:'Output',
-    aboutLore:'In the center of a boundless misty valley stands an obsidian monolith. Neither its origin nor its true nature is known to expeditions—yet around it, dissonance settles into harmony and depleted strength returns. It yields to no coercion: you can only tune your receiver and listen to the field.',
-    aboutModesTitle:'Modes & chords as field records',
-    aboutModesText:'Modes (Minor, Dorian, Major, Lydian, Mixolydian) act as optical lenses on the monolith. Primary chords anchor the valley resonance, extra chords introduce rare refractions, and after 10 seconds of stillness the bass recedes over 45 seconds (200 Hz high-pass) until a chord brings it forward again.',
-    aboutSupportTitle:'Support the researcher',
-    aboutSupportText:'Free — every layer is open from the start. If the vibe of this valley helps you, you can support development and new experiments via the links below.',
+    aboutLore:'At the heart of a boundless misty valley stands an obsidian monolith—an artifact of unknown origin. It yields no answers, yet stabilizes the telemetry: dissonance folds into harmony and the valley resonance steadies the crew. It cannot be forced; you only calibrate the receiver and read the field.',
+    aboutControlsTitle:'Telemetry & field controls',
+    aboutControlsText:'Controls are embedded directly in the scene. The monolith column toggles subsystems: ✦ atmosphere, ◈ bass, ▲ riser arm/abort, ■ full containment stop. Chord nodes shift the harmonic lock and discharge an armed riser into the incoming chord. The bottom strip selects mode and root key, while LAYERS opens the per-channel mixer.',
+    aboutModesTitle:'Spectral modes & bass drift',
+    aboutModesText:'Minor, Dorian, Major, Lydian, and Mixolydian act as optical lenses over the monolith. Core chords anchor the carrier wave; extra chords introduce rare refractions. After 10 seconds without a chord change, the bass recedes over 45 seconds (200 Hz high-pass) and re-locks on the next touch.',
+    aboutSupportTitle:'Support the expedition',
+    aboutSupportText:'Free and unrestricted—every layer is unlocked from frame one. If this valley’s signal helps your work or transit, you can back further revisions via the links below.',
     aboutMeta:'MONOLITH PAD · Free generative instrument · Andrii Taborov'
   }
 };
@@ -707,6 +715,8 @@ function applyUI(){
   $('#aboutTitle').textContent=D.about;
   $('#aboutClose').textContent=D.close;
   $('#aboutLore').textContent=D.aboutLore;
+  $('#aboutControlsTitle').textContent=D.aboutControlsTitle;
+  $('#aboutControlsText').textContent=D.aboutControlsText;
   $('#aboutModesTitle').textContent=D.aboutModesTitle;
   $('#aboutModesText').textContent=D.aboutModesText;
   $('#aboutSupportTitle').textContent=D.aboutSupportTitle;
@@ -855,6 +865,34 @@ function loopChord(gn=gen){
   sched(()=>{oscs.forEach(o=>{try{o.disconnect()}catch(e){}});try{hp.disconnect();lp.disconnect();air.disconnect();g.disconnect();pan.disconnect()}catch(e){}},(dur+2.0)*1000);
   sched(()=>loopChord(gn),11500+Math.random()*6500);
 }
+let arpNeedSingle=true;
+const ARP_BRUSH_PROFILES=[
+  [0,60,200,430,820],
+  [0,45,165,390,940],
+  [0,85,250,490,760],
+  [0,50,290,520,1020]
+];
+function playArpNote(m,isTail,panSpread){
+  const t=ctx.currentTime,f=mf(m);
+  const o1=ctx.createOscillator(),o2=ctx.createOscillator();
+  o1.type='triangle';o2.type='sine';
+  o1.frequency.setValueAtTime(f*(isTail?.996:1),t);
+  if(isTail)o1.frequency.exponentialRampToValueAtTime(f,t+.28);
+  o2.frequency.setValueAtTime(f*1.5,t);
+  const og2=ctx.createGain();og2.gain.value=isTail?.12:.17;
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(f*(isTail?2.1:2.9),t);
+  const dur=isTail?(1.35+Math.random()*.85):(.35+Math.random()*.35);
+  const tail=isTail?2.6:.9;
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.linearRampToValueAtTime(isTail?.145:.125,t+(isTail?.11:.05));
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur+tail);
+  const pan=ctx.createStereoPanner();
+  pan.pan.value=Math.max(-0.95,Math.min(0.95,view.panPulse+panSpread));
+  o1.connect(lp);o2.connect(og2);og2.connect(lp);lp.connect(g);g.connect(pan);pan.connect(L.arp);
+  o1.start(t);o2.start(t);o1.stop(t+dur+tail+.2);o2.stop(t+dur+tail+.2);
+  sched(()=>{try{o1.disconnect();o2.disconnect();og2.disconnect();lp.disconnect();g.disconnect();pan.disconnect()}catch(e){}},(dur+tail+.9)*1000);
+}
 function loopPulse(gn=gen){
   if(!running||!L.arp||gn!==gen)return;
   const base=rootMidi(60);
@@ -863,35 +901,36 @@ function loopPulse(gn=gen){
   const fifth=isDim?6:7;
   const ext=(isDim&&S.ext===9)?10:S.ext;
   const chord=[0,third,fifth,12,12+third,ext===12?12+fifth:12+ext];
-  const phrases=[[0,2,4,2,1],[2,4,5,3,2],[0,3,2,4,2],[4,2,1,2,0]];
-  if(Math.random()<0.34){
-    const m=base+chord[Math.random()*chord.length|0],t=ctx.currentTime,f=mf(m);
-    const o1=ctx.createOscillator(),o2=ctx.createOscillator();o1.type='triangle';o2.type='sine';o1.frequency.setValueAtTime(f,t);o2.frequency.setValueAtTime(f*1.5,t);
-    const og2=ctx.createGain();og2.gain.value=.15;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(f*2.6,t);
-    const g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.13,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+2.8);
-    const pan=ctx.createStereoPanner();pan.pan.value=Math.max(-0.95,Math.min(0.95,view.panPulse+(Math.random()*0.6-0.3)));
-    o1.connect(lp);o2.connect(og2);og2.connect(lp);lp.connect(g);g.connect(pan);pan.connect(L.arp);
-    o1.start(t);o2.start(t);o1.stop(t+3.1);o2.stop(t+3.1);
-    sched(()=>{try{o1.disconnect();o2.disconnect();og2.disconnect();lp.disconnect();g.disconnect();pan.disconnect()}catch(e){}},3500);
-    schedulePulse(gn,9500+Math.random()*11500);return;
+  const forceSingle=arpNeedSingle;
+  arpNeedSingle=false;
+  if(forceSingle||Math.random()<0.42){
+    const pickIdx=forceSingle?(Math.random()<0.6?0:2):(Math.random()*chord.length|0);
+    playArpNote(base+chord[pickIdx],true,(Math.random()*0.5-0.25));
+    schedulePulse(gn,7500+Math.random()*13500);
+    return;
   }
-  const phrase=phrases[Math.random()*phrases.length|0];let acc=0;
-  phrase.forEach((deg,i)=>{
-    const m=base+chord[deg%chord.length],dur=.36+.28*Math.random();
+  const shapes=[
+    [0,1,2,3,5],
+    [0,2,1,4,5],
+    [1,2,3,4,2],
+    [0,1,3,2,4]
+  ];
+  const shape=shapes[Math.random()*shapes.length|0];
+  const profile=ARP_BRUSH_PROFILES[Math.random()*ARP_BRUSH_PROFILES.length|0];
+  const scale=0.82+Math.random()*0.48;
+  const dir=Math.random()<0.22?-1:1;
+  shape.forEach((deg,i)=>{
+    const idx=dir===-1?(shape.length-1-i):i;
+    const m=base+chord[shape[idx]%chord.length];
+    const jitter=i===0?0:(Math.random()*45-20);
+    const delayMs=Math.max(0,profile[i]*scale+jitter);
+    const isTail=i===shape.length-1;
     sched(()=>{
       if(!running||!L.arp||gn!==gen)return;
-      const t=ctx.currentTime,f=mf(m),o1=ctx.createOscillator(),o2=ctx.createOscillator();
-      o1.type='triangle';o2.type='sine';o1.frequency.setValueAtTime(f,t);o2.frequency.setValueAtTime(f*1.5,t);
-      const og2=ctx.createGain();og2.gain.value=.17;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(f*2.9,t);
-      const g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.13,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.9);
-      const pan=ctx.createStereoPanner();pan.pan.value=Math.max(-0.95,Math.min(0.95,view.panPulse+(i/phrase.length-.5)*.7));
-      o1.connect(lp);o2.connect(og2);og2.connect(lp);lp.connect(g);g.connect(pan);pan.connect(L.arp);
-      o1.start(t);o2.start(t);o1.stop(t+dur+1.1);o2.stop(t+dur+1.1);
-      sched(()=>{try{o1.disconnect();o2.disconnect();og2.disconnect();lp.disconnect();g.disconnect();pan.disconnect()}catch(e){}},2200);
-    },acc);
-    acc+=(i===2?820:540)+Math.random()*320;
+      playArpNote(m,isTail,(i/(shape.length-1)-.5)*.65+(Math.random()*.14-.07));
+    },delayMs);
   });
-  schedulePulse(gn,11000+Math.random()*12000);
+  schedulePulse(gn,9500+Math.random()*15500);
 }
 function schedulePulse(gn,ms){
   if(pulseTimer){clearTimeout(pulseTimer);pulseTimer=null;}
@@ -908,13 +947,13 @@ function nextHaloGap(){
   const n=Date.now();
   if(n>haloMode.until){
     const r=Math.random();
-    haloMode=r<.2?{gap:[24,45],until:n+(90+Math.random()*70)*1000}:r<.72?{gap:[5,12],until:n+(45+Math.random()*40)*1000}:{gap:[2.5,6.5],until:n+(20+Math.random()*20)*1000};
+    haloMode=r<.12?{gap:[5.5,11],until:n+(35+Math.random()*30)*1000}:r<.58?{gap:[1.8,4.2],until:n+(35+Math.random()*30)*1000}:{gap:[0.8,2.2],until:n+(25+Math.random()*25)*1000};
   }
   return (haloMode.gap[0]+Math.random()*(haloMode.gap[1]-haloMode.gap[0]))*1000;
 }
 function loopHalo(){
   if(!running||!L.halo)return;
-  const t=ctx.currentTime,strong=Math.random()<.36,baseF=mf(scalePick(strong?43:55,strong?79:91));
+  const t=ctx.currentTime,strong=Math.random()<.48,baseF=mf(scalePick(strong?43:55,strong?79:91));
   const o=ctx.createOscillator();o.type=strong?'sawtooth':'triangle';o.frequency.setValueAtTime(baseF,t);
   const lfo=ctx.createOscillator();lfo.frequency.setValueAtTime(strong?(9+Math.random()*18):(1.4+Math.random()*3.2),t);
   const lfoGain=ctx.createGain();lfoGain.gain.setValueAtTime(strong?(180+Math.random()*280):(18+Math.random()*35),t);
@@ -1016,7 +1055,7 @@ async function start(opts={}){
   if(withBass){
     if(MONO_BASS){bassStart();sched(loopBass,5000)}else loopHull();
   }
-  sched(loopChord,900);schedulePulse(gen,1800);sched(loopHalo,1900);sched(loopColor,15000);sched(loopPerspective,16000);
+  sched(loopChord,900);arpNeedSingle=true;sched(()=>loopPulse(gen),120);sched(loopHalo,400);sched(loopColor,15000);sched(loopPerspective,16000);
   animatePulse();
 }
 function stop(){
@@ -1443,7 +1482,7 @@ async function releaseRiserIntoBass() {
       atmoOn = true;
       setAtmoLayersGain(true, 0.5);
       gen++; fadeLive(); quick = true;
-      loopChord(gen); schedulePulse(gen, 1200); strum(); quick = false;
+      loopChord(gen); arpNeedSingle=true; loopPulse(gen); strum(); quick = false;
     }
   }
 
@@ -1507,7 +1546,7 @@ async function startAtmo() {
   setAtmoLayersGain(true, 0.5);
   if (wasRunning) {
     gen++; fadeLive(); quick = true;
-    loopChord(gen); schedulePulse(gen, 1200); strum(); quick = false;
+    loopChord(gen); arpNeedSingle=true; loopPulse(gen); strum(); quick = false;
   }
   syncMonoUI();
 }
